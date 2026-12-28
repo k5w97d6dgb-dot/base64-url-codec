@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base64 · URL 인코더/디코더 — 오류 원인까지 알려 주는 무료 변환기</title>
+<meta name="description" content="Base64(RFC 4648 §4), Base64URL(JWT · §5), URL 인코딩(encodeURIComponent·encodeURI·x-www-form-urlencoded)을 무료로 변환하는 브라우저 도구입니다. 잘못된 문자·길이·패딩·%HH·UTF-8 오류를 정확한 줄·칸과 원인으로 알려 주고, 표준↔URL 문자표 혼용 힌트, 이중 인코딩(%25XX) 경고, UTF-8 바이트 헥사 미리보기와 크기 변화율을 보여 줍니다. 100% 브라우저 로컬 처리로 서버에 전송하지 않습니다.">
+<meta name="keywords" content="Base64, Base64 인코딩, Base64 디코딩, Base64URL, JWT, URL 인코딩, URL 디코딩, encodeURIComponent, encodeURI, 퍼센트 인코딩, RFC 4648, UTF-8, 헥사 미리보기, 이중 인코딩, 무료 Base64 변환기, 브라우저 로컬 처리">
+<meta name="author" content="디지털 꿀팁 연구소 (Digital Tips Lab)">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://k5w97d6dgb-dot.github.io/base64-url-codec/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Base64 · URL 인코더/디코더">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="Base64 · URL 인코더/디코더 — 오류 원인까지 한눈에">
+<meta property="og:description" content="Base64 · Base64URL(JWT) · URL 인코딩을 한 화면에서. 잘못된 문자·길이·패딩·%HH·UTF-8 오류를 정확한 위치와 원인으로 알려 주고, 이중 인코딩(%25XX) 경고와 UTF-8 헥사 미리보기·크기 변화율까지. 100% 브라우저 로컬 처리.">
+<meta property="og:url" content="https://k5w97d6dgb-dot.github.io/base64-url-codec/">
+<meta property="og:image" content="https://k5w97d6dgb-dot.github.io/base64-url-codec/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Base64 · URL 인코더/디코더 — 오류 원인까지 알려 주는 무료 변환 도구 미리보기">
+<meta name="twitter:image:alt" content="Base64 · URL 인코더/디코더 — 오류 원인까지 알려 주는 무료 변환 도구 미리보기">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Base64 · URL 인코더/디코더 — 오류 원인까지 한눈에">
+<meta name="twitter:description" content="Base64(RFC 4648 §4) · Base64URL(JWT · §5) · URL 인코딩(encodeURIComponent·encodeURI·폼)을 브라우저에서 변환. 오류 위치·원인 진단, 이중 인코딩(%25XX) 경고, UTF-8 헥사 미리보기, 크기 변화율.">
+<meta name="twitter:image" content="https://k5w97d6dgb-dot.github.io/base64-url-codec/og-image.png">
+<meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='64' font-family='Arial,sans-serif' font-size='36' font-weight='700' fill='white' text-anchor='middle'%3E64%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Base64 · URL 인코더/디코더 — 오류 원인까지 한눈에",
+  "url": "https://k5w97d6dgb-dot.github.io/base64-url-codec/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any (Web Browser)",
+  "inLanguage": "ko",
+  "description": "Base64(RFC 4648 §4) · Base64URL(RFC 4648 §5 · JWT) · URL 인코딩(RFC 3986 / WHATWG encodeURIComponent·encodeURI·application/x-www-form-urlencoded)을 브라우저 안에서 변환하는 무료 도구. 잘못된 Base64 문자·길이·패딩, 깨진 UTF-8 바이트, 잘못된 %HH 시퀀스의 정확한 위치와 원인을 알려 주며, 표준↔URL 문자표 혼용 힌트, 이중 인코딩(%25XX) 경고, UTF-8 바이트 헥사 미리보기(64바이트까지), 원본→결과 크기 변화율을 함께 보여 준다. 100% 브라우저 로컬 처리로 서버에 전송하지 않는다.",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "featureList": [
+    "Base64(RFC 4648 §4) 인코딩/디코딩 — 패딩(=) 옵션, 76자 줄바꿈(MIME) 옵션, 디코딩 시 공백·개행 무시 옵션",
+    "Base64URL(RFC 4648 §5 · JWT) 인코딩/디코딩 — - _ 알파벳, 패딩 = 기본 생략(옵션으로 포함)",
+    "URL 인코딩/디코딩 — encodeURIComponent(값 하나) · encodeURI(전체 URL) · 폼 방식(x-www-form-urlencoded, 공백 + ↔ %20)",
+    "잘못된 Base64 문자·길이·패딩 오류의 정확한 줄·칸·문자 안내와 표준↔URL 문자표 혼용 힌트",
+    "깨진 UTF-8 바이트 오프셋·이유 안내와 잘못된 %HH 시퀀스 위치 안내",
+    "이중 인코딩(%25XX) 감지 경고 — 디코딩 입력·결과와 인코딩 입력 모두 확인",
+    "UTF-8 바이트 헥사 미리보기(앞 64바이트)와 원본→결과 크기 변화율",
+    "Base64는 암호화가 아님을 알리는 경고 배너와 예시 프리셋 4종(한글+이모지, URL 쿼리, JWT 페이로드, 이중 인코딩)",
+    "복사 · 입력/출력 교체(⇅, 방향 반전) · 초기화 · TXT 리포트 저장",
+    "TextEncoder/TextDecoder와 Uint8Array만 사용한 100% 브라우저 로컬 처리(서버 전송·외부 라이브러리·쿠키·저장소 없음)"
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#tool">Base64 · URL 코덱으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="https://k5w97d6dgb-dot.github.io/" aria-label="전체 도구 허브 — 디지털 꿀팁 연구소">
+      <span class="brand-mark" aria-hidden="true">B64</span>
+      <span class="brand-text">Base64 · URL 코덱</span>
+    </a>
+    <nav class="header-nav" aria-label="주요 메뉴">
+      <a href="#tool">변환하기</a>
+      <a href="#howto">사용법</a>
+      <a href="#guide">읽는 법</a>
+      <a href="#faq">FAQ</a>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="라이트·다크 테마 전환" title="테마 전환">
+        <span class="theme-icon" aria-hidden="true">◐</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="trust-badge" role="note">
+        <span class="dot" aria-hidden="true"></span>
+        100% 브라우저 로컬 처리 · 서버 전송 없음 · 외부 라이브러리 0
+      </span>
+      <h1>Base64 · URL 인코딩,<br>왜 깨졌는지까지 알려 드립니다</h1>
+      <p class="lead">Base64(RFC 4648 §4), Base64URL(JWT · §5), URL 인코딩(encodeURIComponent · encodeURI · 폼 방식)을 한 화면에서 변환합니다.
+        잘못된 문자·길이·패딩·%HH·UTF-8 바이트가 나오면 <strong>몇 번째 줄 몇 번째 칸의 어떤 글자가 문제인지</strong> 알려 주고,
+        <strong>이중 인코딩(%25XX) 경고</strong>와 <strong>UTF-8 헥사 미리보기 · 크기 변화율</strong>까지 함께 보여 줍니다.</p>
+      <ul class="hero-points">
+        <li>Base64 인코딩 · 디코딩</li>
+        <li>Base64URL · JWT</li>
+        <li>encodeURIComponent · encodeURI · 폼</li>
+        <li>정확한 오류 위치 · 원인 진단</li>
+        <li>표준↔URL 문자표 혼용 힌트</li>
+        <li>이중 인코딩(%25XX) 경고</li>
+        <li>UTF-8 헥사 미리보기</li>
+        <li>복사 · ⇅ 교체 · TXT 저장</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="tool" class="tools" aria-label="Base64 · URL 인코더/디코더">
+    <div class="wrap">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>텍스트를 넣고 Base64 · Base64URL · URL로 변환하기</h2>
+          <p>입력을 멈추면 잠깐(약 0.16초) 뒤 자동으로 다시 변환합니다. <strong>예시 프리셋 4종</strong>으로 바로 써 보고, 변환 방식·방향·옵션은 누르는 즉시 반영됩니다. 결과가 마음에 들면 <strong>⇅ 입력/출력 교체</strong>로 방향을 바꿔 바로 되돌려 볼 수 있습니다.</p>
+        </div>
+
+        <div class="crypto-warning" id="cryptoWarning" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex:0 0 auto;margin-top:2px"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>
+          <p><strong>Base64는 암호화가 아닙니다.</strong> 누구나 즉시 원래대로 되돌릴 수 있는 <em>표현 방식(인코딩)</em>일 뿐입니다. 비밀번호·주민등록번호·카드번호처럼 숨겨야 하는 정보는 Base64로 감추지 말고, 비밀번호 관리자·HTTPS·종단간 암호화처럼 실제로 보호해 주는 수단을 쓰세요. URL 인코딩도 같은 이유로 보안 수단이 아닙니다.</p>
+        </div>
+
+        <div class="local-note top-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex:0 0 auto;margin-top:2px"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <p><strong>100% 브라우저 로컬 처리.</strong> 붙여넣은 텍스트는 이 기기의 브라우저 메모리 안에서만 변환되며, 서버로 보내거나 외부 라이브러리·분석 도구를 불러오지 않습니다.</p>
+        </div>
+
+        <div class="toolbar-grid">
+          <div class="control-group">
+            <span class="control-label" id="modeLabel">2. 변환 방식 <span class="label-sub">— Base64 · Base64URL · URL</span></span>
+            <div class="chip-row" id="modeGroup" role="group" aria-labelledby="modeLabel">
+              <button type="button" class="chip is-active" id="modeBase64Btn" aria-pressed="true">Base64</button>
+              <button type="button" class="chip" id="modeBase64UrlBtn" aria-pressed="false">Base64URL (JWT)</button>
+              <button type="button" class="chip" id="modeUrlBtn" aria-pressed="false">URL 인코딩</button>
+            </div>
+            <span class="control-label sub-heading" id="dirLabel">방향</span>
+            <div class="chip-row" id="dirGroup" role="group" aria-labelledby="dirLabel">
+              <button type="button" class="chip is-active" id="dirEncodeBtn" aria-pressed="true">인코딩 →</button>
+              <button type="button" class="chip" id="dirDecodeBtn" aria-pressed="false">← 디코딩</button>
+            </div>
+            <p class="field-hint" id="modeHint">Base64는 바이트를 A–Z, a–z, 0–9, +, / 64개 문자로 바꿉니다. 패딩(=)과 76자 줄바꿈(MIME)을 옵션에서 고를 수 있습니다.</p>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label" id="optionsLabel">3. 옵션 <span class="label-sub">— 지금 방식에 필요한 것만 표시</span></span>
+            <div class="check-row" role="group" aria-labelledby="optionsLabel">
+              <div class="mode-options" id="optsBase64">
+                <label class="check-item" for="optPadding">
+                  <input type="checkbox" id="optPadding" checked="checked">
+                  <span><b>패딩(=) 포함</b><small>결과 길이를 4의 배수로 맞추는 =를 붙입니다. 끄면 끝의 =를 생략합니다.</small></span>
+                </label>
+                <label class="check-item" for="optWrap76">
+                  <input type="checkbox" id="optWrap76">
+                  <span><b>76자마다 줄바꿈 (MIME)</b><small>이메일 MIME처럼 76글로 줄을 바꿉니다(줄바꿈 문자는 LF). 디코딩할 때는 공백·개행 무시 옵션을 켜면 그대로 다시 풀립니다.</small></span>
+                </label>
+              </div>
+              <div class="mode-options" id="optsBase64Url" hidden>
+                <label class="check-item" for="optUrlPadding">
+                  <input type="checkbox" id="optUrlPadding">
+                  <span><b>패딩(=) 포함</b><small>JWT·Base64URL은 보통 =를 생략합니다(기본 끔). 패딩이 꼭 필요한 시스템이면 켜세요.</small></span>
+                </label>
+              </div>
+              <div class="mode-options" id="optsUrl" hidden>
+                <span class="control-label sub-heading" id="urlVariantLabel">URL 방식</span>
+                <div class="chip-row" id="urlVariantGroup" role="group" aria-labelledby="urlVariantLabel">
+                  <button type="button" class="chip is-active" id="urlCompBtn" aria-pressed="true">값 하나 · encodeURIComponent</button>
+                  <button type="button" class="chip" id="urlUriBtn" aria-pressed="false">전체 URL · encodeURI</button>
+                  <button type="button" class="chip" id="urlFormBtn" aria-pressed="false">폼 방식 · x-www-form-urlencoded</button>
+                </div>
+                <label class="check-item" for="optPlusSpace" id="plusSpaceItem" hidden>
+                  <input type="checkbox" id="optPlusSpace" checked="checked">
+                  <span><b>공백을 +로 (폼 방식)</b><small>켜면 공백을 +로 바꾸고 디코딩에서도 +를 공백으로 풉니다. 끄면 공백을 %20으로 다룹니다.</small></span>
+                </label>
+              </div>
+              <label class="check-item" id="optIgnoreItem" for="optIgnoreWs">
+                <input type="checkbox" id="optIgnoreWs" checked="checked">
+                <span><b>디코딩 시 공백·개행 무시</b><small>Base64 · Base64URL 문자열에 섞인 줄바꿈·공백을 건너뛰고 디코딩합니다(76자 줄바꿈된 결과를 붙여넣을 때 유용). 끄면 공백이 오류로 표시됩니다.</small></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group io-group">
+          <label class="control-label" for="inputText" id="inputLabel"><span id="inputLabelText">1. 변환할 텍스트</span> <span class="label-sub" id="inputSub">— UTF-8 텍스트</span></label>
+          <textarea id="inputText" class="field-area code-area" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="여기에 텍스트를 붙여넣으세요" aria-describedby="inputInfo"></textarea>
+          <p class="field-hint"><span id="inputInfo">0자 · 0바이트</span> · 최대 200,000자 · 입력은 브라우저 밖으로 나가지 않습니다</p>
+        </div>
+
+        <div class="actions-row tight preset-row">
+          <span class="preset-label">예시 프리셋</span>
+          <button type="button" class="btn btn-small btn-secondary" id="presetKoreanBtn">한글+이모지</button>
+          <button type="button" class="btn btn-small btn-secondary" id="presetUrlBtn">URL 쿼리</button>
+          <button type="button" class="btn btn-small btn-secondary" id="presetJwtBtn">JWT 페이로드</button>
+          <button type="button" class="btn btn-small btn-secondary" id="presetDoubleBtn">이중 인코딩</button>
+        </div>
+
+        <div class="actions-row tight">
+          <button type="button" class="btn btn-small btn-secondary" id="swapBtn" title="결과를 입력으로 옮기고 인코딩 ↔ 디코딩 방향을 바꿉니다">⇅ 입력/출력 교체</button>
+          <button type="button" class="btn btn-small btn-secondary" id="clearBtn">초기화</button>
+        </div>
+
+        <div class="error-box" id="errorBox" role="alert" hidden>
+          <p class="error-title" id="errorTitle">변환 오류</p>
+          <p class="error-detail" id="errorDetail"></p>
+          <p class="error-hint" id="errorHint" hidden></p>
+        </div>
+
+        <ul class="warning-list" id="warningList" role="status" aria-live="polite" hidden></ul>
+
+        <section class="output-section" id="outputSection" aria-label="변환 결과">
+          <div class="result-head">
+            <h3>변환 결과</h3>
+            <span class="result-note" id="resultMeta" aria-live="polite">변환을 기다리는 중입니다.</span>
+            <span class="result-actions">
+              <button type="button" class="btn btn-small btn-primary" id="copyBtn" disabled>복사</button>
+              <button type="button" class="btn btn-small btn-secondary" id="downloadTxtBtn" disabled>TXT 저장</button>
+            </span>
+          </div>
+          <textarea id="outputText" class="field-area code-area output-area" rows="6" readonly spellcheck="false" aria-label="변환 결과" placeholder="변환 결과가 여기에 표시됩니다"></textarea>
+
+          <div class="hex-panel">
+            <h4>UTF-8 바이트 미리보기</h4>
+            <p class="byte-summary" id="byteSummary">원본 0B → 결과 0B</p>
+            <p class="hex-label" id="hexLabel">바이트 정보가 없습니다.</p>
+            <pre class="hex-view" id="hexView" aria-label="바이트 헥사 값"></pre>
+            <p class="field-hint" id="hexNote"></p>
+          </div>
+          <p class="field-hint">복사·저장한 결과는 모두 이 브라우저에서 만든 텍스트이며 어디로도 자동 전송되지 않습니다. TXT 리포트에는 입력·결과·옵션·바이트 요약·주의 사항이 함께 들어갑니다.</p>
+        </section>
+
+        <div class="local-note bottom-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex:0 0 auto;margin-top:2px"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <p><strong>100% 브라우저 로컬 처리.</strong> 입력한 텍스트와 변환 결과는 서버로 전송되지 않고, 쿠키·브라우저 저장소에도 저장하지 않습니다. 외부 스크립트·CDN·분석 도구·iframe을 불러오지 않으며, 페이지를 새로 고치면 입력한 내용과 결과는 사라집니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="howto" class="howto">
+    <div class="wrap">
+      <h2>사용법</h2>
+      <ol class="steps four">
+        <li>
+          <span class="step-num">1</span>
+          <h3>방식과 방향 고르기</h3>
+          <p><strong>Base64</strong>, <strong>Base64URL (JWT)</strong>, <strong>URL 인코딩</strong> 중 하나를 고르고 <strong>인코딩 →</strong> 또는 <strong>← 디코딩</strong>을 누릅니다. URL 인코딩은 값 하나(encodeURIComponent)·전체 URL(encodeURI)·폼 방식 중에서 다시 고릅니다.</p>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <h3>텍스트 붙여넣기</h3>
+          <p>입력창에 변환할 텍스트나 인코딩된 문자열을 붙여넣습니다. <strong>한글+이모지 · URL 쿼리 · JWT 페이로드 · 이중 인코딩</strong> 예시 버튼으로 바로 연습해 볼 수도 있습니다.</p>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <h3>옵션과 오류 확인</h3>
+          <p>패딩(=)·76자 줄바꿈·공백 무시·폼 공백(+)을 필요에 맞게 켜고 끕니다. 입력에 문제가 있으면 빨간 오류 상자에 <strong>줄·칸·문자·원인·해결 힌트</strong>가 나오고, 이중 인코딩처럼 주의할 점은 노란 경고 목록에 표시됩니다.</p>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <h3>복사 · 교체 · 저장</h3>
+          <p><strong>복사</strong>로 결과를 클립보드에 담고, <strong>⇅ 입력/출력 교체</strong>로 결과를 입력으로 옮기며 방향을 반대로 바꿔 왕복을 확인합니다. <strong>TXT 저장</strong>으로 입력·결과·바이트 요약을 파일로 남깁니다.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="guide" class="guide">
+    <div class="wrap">
+      <h2>Base64 · URL 인코딩 읽는 법</h2>
+      <p>Base64와 Base64URL은 <strong>바이트를 64개 문자로 바꾸는 표현 방식</strong>이고, URL 인코딩은 <strong>주소·쿼리에서 특별한 뜻을 가진 문자를 %HH로 피신시키는 방식</strong>입니다. 셋 다 원래 값으로 되돌릴 수 있으며, 암호화가 아닙니다. 이 도구는 TextEncoder/TextDecoder와 Uint8Array만으로 브라우저 안에서 직접 계산합니다.</p>
+
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h3>Base64 (RFC 4648 §4)</h3>
+          <p>바이트 3개를 6비트씩 쪼개 A–Z, a–z, 0–9, <code>+</code>, <code>/</code> 64개 문자 4개로 바꿉니다. 바이트 수가 3의 배수가 아니면 끝에 패딩 <code>=</code>를 붙여 길이를 4의 배수로 맞춥니다. 패딩 옵션을 끄면 끝의 <code>=</code>를 생략하고, 76자 줄바꿈(MIME) 옵션을 켜면 이메일 본문처럼 76글자마다 줄을 바꿉니다.</p>
+        </div>
+        <div class="guide-item">
+          <h3>Base64URL (RFC 4648 §5 · JWT)</h3>
+          <p>표준 Base64의 <code>+</code>를 <code>-</code>로, <code>/</code>를 <code>_</code>로 바꿔 URL·파일 이름에서 깨지지 않게 한 변형입니다. JWT의 헤더·페이로드·서명 조각이 이 형식이며 패딩 <code>=</code>를 생략하는 것이 보통입니다. 이 도구는 Base64URL에서 패딩을 기본으로 끄고, 디코딩할 때는 패딩이 있어도 그대로 받습니다.</p>
+        </div>
+        <div class="guide-item">
+          <h3>URL 인코딩 세 가지 방식</h3>
+          <p><strong>encodeURIComponent</strong>는 쿼리 값 하나를 위해 <code>/ ? &amp; = #</code>까지 모두 인코딩하고, <strong>encodeURI</strong>는 완성된 주소 전체를 위해 <code>:/?&amp;=#</code> 같은 구조 기호를 남깁니다. <strong>폼 방식</strong>(application/x-www-form-urlencoded)은 알파벳·숫자·<code>* - . _</code>만 남기고 공백을 <code>+</code>로 바꿉니다.</p>
+        </div>
+        <div class="guide-item">
+          <h3>오류는 정확한 위치와 원인으로</h3>
+          <p>Base64 알파벳에 없는 문자는 <strong>몇 번째 줄 몇 번째 칸에 어떤 문자</strong>인지 알려 줍니다. 길이가 4로 나눈 나머지 1이거나 패딩 위치가 틀리면 길이·패딩 오류로 구분하고, 표준 Base64에 <code>-</code>·<code>_</code>가 있거나 Base64URL에 <code>+</code>·<code>/</code>가 있으면 <strong>문자표가 바뀐 것 같다</strong>고 알려 줍니다.</p>
+        </div>
+        <div class="guide-item">
+          <h3>깨진 UTF-8 바이트 · %HH 오류</h3>
+          <p>Base64나 %HH를 풀었는데 바이트가 올바른 UTF-8이 아니면 몇 번째 바이트(16진수 값)에서 시작한 몇 바이트 문자가 어디서 끊겼는지 알려 줍니다. URL 디코딩에서 <code>%</code> 뒤에 16진수 2자리가 없으면 그 <code>%</code>의 위치를 짚어 줍니다. EUC-KR이나 이진 데이터처럼 UTF-8이 아닌 값은 아래 헥사 미리보기로 확인할 수 있습니다.</p>
+        </div>
+        <div class="guide-item">
+          <h3>이중 인코딩(%25XX) 경고</h3>
+          <p>URL 인코딩을 두 번 하면 공백 <code>%20</code>이 <code>%2520</code>이 됩니다. URL 디코딩 입력에 <code>%25XX</code> 패턴이 있거나 결과에 <code>%XX</code>가 남으면 경고로 알려 주고, 인코딩 입력에 이미 <code>%XX</code>가 있으면 그대로 인코딩하면 <code>%25XX</code>가 된다고 미리 알려 줍니다. 한 번 더 디코딩해야 하는지 판단하는 데 쓰세요.</p>
+        </div>
+        <div class="guide-item">
+          <h3>UTF-8 바이트 헥사 미리보기</h3>
+          <p>Base64는 글자가 아니라 바이트를 다룹니다. 그래서 원본 텍스트가 UTF-8에서 몇 바이트인지가 결과 길이를 정합니다. 결과 아래에서 입력(또는 디코딩된) 바이트를 <code>EC 95 88 …</code> 같은 16진수로 보여 주며, 64바이트가 넘으면 앞 64바이트만 표시합니다. 원본 대비 결과 크기 변화율도 함께 계산합니다.</p>
+        </div>
+        <div class="guide-item">
+          <h3>Base64는 암호화가 아닙니다</h3>
+          <p>Base64와 URL 인코딩은 누구나 바로 되돌릴 수 있습니다. 비밀번호·주민등록번호·카드번호·개인 메시지를 숨기려고 쓰면 안 됩니다. 실제 보호가 필요하면 HTTPS, 비밀번호 관리자, 종단간 암호화처럼 키를 가진 사람만 풀 수 있는 수단을 쓰세요. 이 도구도 입력을 서버로 보내지 않지만, 화면을 어깨너머로 보는 사람까지 막아 주지는 않습니다.</p>
+        </div>
+        <div class="guide-item">
+          <h3>입력 상한과 안전한 화면 표시</h3>
+          <p>입력은 최대 200,000자까지 변환할 수 있고, 넘으면 계산을 시작하지 않고 입력 상한 초과 안내를 띄웁니다. 화면의 모든 값은 <code>textContent</code>와 입력창 값으로만 넣으며 HTML 마크업 문자열을 주입하지 않습니다. 입력에 <code>&lt;script&gt;</code> 같은 태그가 있어도 글자 그대로 표시됩니다.</p>
+        </div>
+      </div>
+
+      <h3 class="guide-subhead">Base64 · Base64URL · URL 인코딩 비교</h3>
+      <div class="table-wrap">
+        <table class="symbol-table compare-table">
+          <caption>세 가지 인코딩 방식의 차이</caption>
+          <thead>
+            <tr>
+              <th scope="col">구분</th>
+              <th scope="col">Base64 (RFC 4648 §4)</th>
+              <th scope="col">Base64URL (RFC 4648 §5 · JWT)</th>
+              <th scope="col">URL 인코딩 (RFC 3986 / WHATWG)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>목적</td>
+              <td>임의의 바이트를 안전한 ASCII 64문자로 표현</td>
+              <td>URL·JWT에 그대로 넣어도 깨지지 않게 문자를 바꿈</td>
+              <td>주소·쿼리·폼 값에서 뜻이 있는 문자를 %HH로 피신</td>
+            </tr>
+            <tr>
+              <td>문자 집합</td>
+              <td><code>A–Z a–z 0–9 + /</code> 와 패딩 <code>=</code></td>
+              <td><code>A–Z a–z 0–9 - _</code> (패딩 <code>=</code>는 생략 가능)</td>
+              <td>유지 문자 외의 UTF-8 바이트를 <code>%XX</code>로 (공백은 <code>%20</code> 또는 <code>+</code>)</td>
+            </tr>
+            <tr>
+              <td>길이 변화</td>
+              <td>3바이트 → 4글자 (약 33% 증가)</td>
+              <td>Base64와 같음 (패딩을 빼면 1~2글자 짧음)</td>
+              <td>ASCII 1글자는 1글자, 한글 1글자는 9글자, 이모지 1글자는 12글자</td>
+            </tr>
+            <tr>
+              <td>줄바꿈</td>
+              <td>MIME에서는 76자마다 줄바꿈 옵션</td>
+              <td>보통 한 줄 (JWT 조각)</td>
+              <td>없음</td>
+            </tr>
+            <tr>
+              <td>주요 쓰임</td>
+              <td>이메일 첨부(MIME), 데이터 URI, 인증서·토큰 저장</td>
+              <td>JWT, URL 쿼리 파라미터, 파일 이름에 쓸 토큰</td>
+              <td>검색어·리다이렉트 주소·폼 전송(URLSearchParams)</td>
+            </tr>
+            <tr>
+              <td>주의할 점</td>
+              <td>URL에 그대로 넣으면 <code>+</code>가 공백으로, <code>/</code>가 경로로 해석될 수 있음</td>
+              <td>표준 Base64와 문자를 섞으면 문자 오류 — 변환 방식 전환 힌트를 확인</td>
+              <td>두 번 인코딩하면 <code>%2520</code> 같은 이중 인코딩이 생김</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="guide-subhead">encodeURIComponent vs encodeURI vs 폼 방식</h3>
+      <div class="table-wrap">
+        <table class="symbol-table compare-table">
+          <caption>URL 인코딩 함수·방식 비교</caption>
+          <thead>
+            <tr>
+              <th scope="col">방식</th>
+              <th scope="col">그대로 두는 문자</th>
+              <th scope="col">바뀌는 예</th>
+              <th scope="col">주로 쓰는 곳</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>encodeURIComponent<br><span class="cell-sub">값 하나</span></td>
+              <td><code>A–Z a–z 0–9 - _ . ! ~ * ' ( )</code></td>
+              <td><code>한글 테스트</code> → <code>%ED%95%9C%EA%B8%80%20%ED%85%8C%EC%8A%A4%ED%8A%B8</code><br><code>a&amp;b=c</code> → <code>a%26b%3Dc</code></td>
+              <td>쿼리 파라미터 값 하나, 경로 조각 하나</td>
+            </tr>
+            <tr>
+              <td>encodeURI<br><span class="cell-sub">전체 URL</span></td>
+              <td>위 문자 + <code>; , / ? : @ &amp; = + $ #</code></td>
+              <td><code>https://example.com/search?q=한글 테스트</code> → 주소 구조(<code>:// ? =</code>)는 그대로, 한글과 공백만 <code>%XX</code>로</td>
+              <td>이미 완성된 주소 전체를 한 번에 인코딩</td>
+            </tr>
+            <tr>
+              <td>폼 방식<br><span class="cell-sub">x-www-form-urlencoded</span></td>
+              <td><code>A–Z a–z 0–9 * - . _</code> (공백은 <code>+</code>)</td>
+              <td><code>a b~!</code> → <code>a+b%7E%21</code><br>공백 + 옵션을 끄면 <code>a%20b%7E%21</code></td>
+              <td>HTML form GET 전송, URLSearchParams와 같은 형식</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="guide-subhead">UTF-8 바이트 계산 예시 — 결과 길이는 바이트가 정합니다</h3>
+      <div class="table-wrap">
+        <table class="symbol-table compare-table">
+          <caption>글자 종류별 UTF-8 바이트와 Base64 결과</caption>
+          <thead>
+            <tr>
+              <th scope="col">글자</th>
+              <th scope="col">UTF-8 바이트</th>
+              <th scope="col">Base64 (패딩 포함)</th>
+              <th scope="col">설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>A</code></td>
+              <td>1바이트 <code>41</code></td>
+              <td><code>QQ==</code></td>
+              <td>ASCII 영문·숫자·기호는 1바이트</td>
+            </tr>
+            <tr>
+              <td><code>é</code></td>
+              <td>2바이트 <code>C3 A9</code></td>
+              <td><code>w6k=</code></td>
+              <td>라틴 확장 문자는 2바이트</td>
+            </tr>
+            <tr>
+              <td><code>한</code></td>
+              <td>3바이트 <code>ED 95 9C</code></td>
+              <td><code>7ZWc</code></td>
+              <td>한글·대부분의 CJK 문자는 3바이트</td>
+            </tr>
+            <tr>
+              <td><code>😀</code></td>
+              <td>4바이트 <code>F0 9F 98 80</code></td>
+              <td><code>8J+YgA==</code></td>
+              <td>이모지는 4바이트(UTF-16 서로게이트 쌍)</td>
+            </tr>
+            <tr>
+              <td><code>안녕😀</code></td>
+              <td>10바이트 (3+3+4)</td>
+              <td><code>7JWI64WV8J+YgA==</code></td>
+              <td>10바이트 → 16글자: 4 × 올림(10 ÷ 3)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="guide-note">Base64 결과 길이(패딩 포함)는 <code>4 × 올림(바이트 수 ÷ 3)</code>입니다. 패딩을 빼면 남는 바이트 수에 따라 1~2글자가 줄어듭니다. 한글 1글자가 3바이트이므로 한글만 9글자를 넣으면 27바이트가 되어 Base64로는 36글자가 됩니다. URL 인코딩도 UTF-8 바이트를 <code>%XX</code> 3글자로 적기 때문에 한글 1글자가 9글자가 됩니다.</p>
+
+      <h3 class="guide-subhead">자주 보는 오류와 해결법</h3>
+      <div class="table-wrap">
+        <table class="symbol-table compare-table">
+          <caption>오류 메시지별 흔한 원인과 해결</caption>
+          <thead>
+            <tr>
+              <th scope="col">오류 · 경고</th>
+              <th scope="col">흔한 원인</th>
+              <th scope="col">해결</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Base64 문자 오류 — <code>-</code> 또는 <code>_</code></td>
+              <td>Base64URL(JWT) 문자열을 Base64 모드로 디코딩</td>
+              <td>변환 방식을 Base64URL로 바꾸거나, <code>-</code>→<code>+</code>, <code>_</code>→<code>/</code>로 바꾸기</td>
+            </tr>
+            <tr>
+              <td>Base64 문자 오류 — <code>+</code> 또는 <code>/</code></td>
+              <td>표준 Base64 문자열을 Base64URL 모드로 디코딩</td>
+              <td>변환 방식을 Base64로 바꾸거나, <code>+</code>→<code>-</code>, <code>/</code>→<code>_</code>로 바꾸기</td>
+            </tr>
+            <tr>
+              <td>Base64 길이 오류 (나머지 1)</td>
+              <td>문자열 끝이 잘렸거나 1~2글자가 빠짐</td>
+              <td>원본 문자열을 처음부터 끝까지 다시 복사</td>
+            </tr>
+            <tr>
+              <td>Base64 패딩(=) 오류</td>
+              <td><code>=</code>가 중간에 있거나 3개 이상이거나, 패딩이 있는데 길이가 4의 배수가 아님</td>
+              <td>끝의 <code>=</code>만 0~2개 남기고 나머지 <code>=</code>는 지우기</td>
+            </tr>
+            <tr>
+              <td>UTF-8 해석 오류</td>
+              <td>EUC-KR·CP949 같은 다른 인코딩이나 이미지·압축 같은 이진 데이터</td>
+              <td>헥사 미리보기로 바이트를 확인하고, 올바른 인코딩의 도구로 변환</td>
+            </tr>
+            <tr>
+              <td>잘못된 % 인코딩</td>
+              <td><code>%</code> 뒤에 16진수 2자리가 없음 (<code>%2</code>, <code>%G1</code>, 끝의 <code>%</code>)</td>
+              <td><code>%</code> 기호 자체는 <code>%25</code>로 쓰고, 나머지는 16진수 2자리로 고치기</td>
+            </tr>
+            <tr>
+              <td>이중 인코딩(%25XX) 경고</td>
+              <td>URL 인코딩을 두 번 함 (<code>%20</code> → <code>%2520</code>)</td>
+              <td>한 번 더 디코딩하거나, 인코딩을 한 번만 하도록 원인 코드 수정</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <h2>자주 묻는 질문</h2>
+      <details>
+        <summary>Base64 · URL 인코더/디코더는 어떤 기능이 있나요?</summary>
+        <p>Base64(RFC 4648 §4) 인코딩·디코딩(패딩 = 옵션, 76자 줄바꿈 MIME 옵션, 디코딩 시 공백·개행 무시 옵션), Base64URL(RFC 4648 §5 · JWT) 인코딩·디코딩(패딩 기본 생략), URL 인코딩·디코딩(encodeURIComponent 값 하나, encodeURI 전체 URL, 폼 방식 x-www-form-urlencoded와 공백 + ↔ %20 옵션)을 제공합니다. 잘못된 입력은 정확한 줄·칸·문자와 원인을 알려 주고, 이중 인코딩(%25XX) 경고, UTF-8 바이트 헥사 미리보기, 원본→결과 크기 변화율, 복사·입력/출력 교체(⇅)·초기화·TXT 저장, 예시 프리셋 4종을 지원합니다.</p>
+      </details>
+      <details>
+        <summary>입력한 내용이 서버로 전송되거나 어디에 저장되나요?</summary>
+        <p>아니요. 모든 변환은 100% 브라우저 안에서만 이루어집니다. TextEncoder/TextDecoder와 Uint8Array로 이 기기의 메모리에서 계산하며, 서버로 보내는 요청이 없고 외부 스크립트·CDN·분석 도구를 불러오지 않으며, 쿠키나 브라우저 저장소에도 아무것도 쓰지 않습니다. 페이지를 새로고침하면 입력한 내용과 결과는 사라지며, 내려받은 TXT 파일은 사용자의 기기에만 저장됩니다.</p>
+      </details>
+      <details>
+        <summary>Base64는 암호화인가요? 비밀번호를 Base64로 바꾸면 안전한가요?</summary>
+        <p>아니요. Base64는 바이트를 64개 문자로 바꾸는 표현 방식(인코딩)일 뿐이고, 누구나 즉시 원래대로 되돌릴 수 있습니다. 비밀번호·주민등록번호·카드번호·개인 메시지를 Base64나 URL 인코딩으로 감추면 안 됩니다. 실제 보호가 필요하면 HTTPS, 비밀번호 관리자, 종단간 암호화처럼 키를 가진 사람만 풀 수 있는 수단을 쓰세요. Base64는 이메일 첨부나 데이터 URI처럼 바이트를 안전하게 옮기는 용도입니다.</p>
+      </details>
+      <details>
+        <summary>Base64와 Base64URL은 무엇이 다른가요?</summary>
+        <p>알파벳 두 글자만 다릅니다. 표준 Base64는 +와 /를 쓰고, Base64URL은 URL과 파일 이름에서 뜻이 없는 -와 _를 씁니다. 또 JWT·Base64URL은 보통 끝의 패딩 =를 생략합니다. 이 도구는 Base64URL 인코딩에서 패딩을 기본으로 끄고(옵션으로 켤 수 있음), 디코딩할 때는 패딩이 있어도 그대로 받습니다. 표준 Base64 문자열에 -나 _가 들어 있으면 Base64URL 문자열일 수 있다고 힌트를 보여 줍니다.</p>
+      </details>
+      <details>
+        <summary>encodeURIComponent와 encodeURI는 어떻게 다른가요?</summary>
+        <p>encodeURIComponent는 값 하나를 인코딩할 때 씁니다. 주소 구조에 쓰는 / ? : @ &amp; = + $ # 까지 모두 %XX로 바꿉니다. 반면 encodeURI는 이미 완성된 주소 전체를 인코딩할 때 쓰며, 주소 구조를 유지해야 하므로 ; , / ? : @ &amp; = + $ # 는 그대로 둡니다. 예를 들어 검색어 한글 테스트를 쿼리 값으로 넣을 때는 encodeURIComponent를, 완성된 https:// 주소를 한 번에 처리할 때는 encodeURI를 씁니다. 폼 방식은 공백을 +로 바꾸는 점이 다릅니다.</p>
+      </details>
+      <details>
+        <summary>폼 방식(x-www-form-urlencoded)의 공백은 왜 +인가요?</summary>
+        <p>HTML 폼의 GET 전송과 URLSearchParams가 쓰는 오래된 규칙으로, 쿼리 문자열의 공백을 +로 적습니다. 그래서 폼 방식 인코딩은 알파벳·숫자·* - . _만 남기고 공백을 +로 바꾸며, ~나 ! 같은 문자는 %7E, %21로 인코딩합니다. 디코딩할 때는 +를 공백으로 풉니다. 옵션에서 공백을 +로 바꾸는 기능을 끄면 공백을 %20으로 다루고 +를 글자 그대로 유지합니다.</p>
+      </details>
+      <details>
+        <summary>한글이나 이모지는 왜 Base64 결과가 더 길어지나요?</summary>
+        <p>Base64는 글자가 아니라 UTF-8 바이트를 바꾸기 때문입니다. ASCII 영문·숫자는 1바이트, 라틴 확장 문자는 2바이트, 한글은 3바이트, 이모지는 4바이트입니다. Base64는 3바이트를 4글자로 바꾸므로 한글 1글자(3바이트)는 4글자가 되고, 이모지 1글자(4바이트)는 패딩을 포함해 8글자가 됩니다. 예를 들어 안녕😀은 10바이트이고 Base64 결과는 16글자 7JWI64WV8J+YgA==입니다. 결과 아래 헥사 미리보기에서 바이트 값을 직접 확인할 수 있습니다.</p>
+      </details>
+      <details>
+        <summary>UTF-8 해석 오류는 왜 나나요?</summary>
+        <p>Base64나 %HH는 문법이 맞는데 풀어낸 바이트가 올바른 UTF-8 문자가 아닐 때 납니다. 원본이 EUC-KR·CP949 같은 다른 인코딩이거나, 이미지·압축 파일 같은 이진 데이터이거나, 문자열 일부가 잘렸을 때 흔합니다. 이 도구는 몇 번째 바이트(16진수 값)에서 시작한 몇 바이트 문자가 어디서 끊겼는지 알려 주고, 풀어낸 바이트 전체를 헥사 미리보기로 보여 줍니다. EUC-KR 텍스트라면 해당 인코딩을 지원하는 도구로 변환해야 합니다.</p>
+      </details>
+      <details>
+        <summary>이중 인코딩(%25XX) 경고는 무엇인가요?</summary>
+        <p>URL 인코딩을 두 번 하면 공백 %20이 %2520처럼 %25XX 형태가 됩니다. 이 도구는 URL 디코딩 입력에서 %25XX 패턴을 찾으면 이중 인코딩일 수 있다고 경고하고, 한 번 디코딩한 결과에 %XX가 남아 있으면 한 번 더 디코딩해야 할 수 있다고 알려 줍니다. 반대로 URL 인코딩 입력에 이미 %XX가 들어 있으면 그대로 인코딩했을 때 %25XX가 된다고 미리 경고합니다. 경고는 막지 않고 알려만 주므로, 정말 의도한 이중 인코딩인지 확인하고 진행하면 됩니다.</p>
+      </details>
+      <details>
+        <summary>패딩(=)은 꼭 있어야 하나요?</summary>
+        <p>표준 Base64(RFC 4648 §4)에서는 패딩 =를 포함하는 것이 원칙이지만, 많은 시스템이 패딩 없는 문자열도 받아 줍니다. 이 도구는 패딩이 없고 길이를 4로 나눈 나머지가 2나 3이면 패딩을 생략한 Base64로 해석하고 안내 경고를 표시합니다. 길이를 4로 나눈 나머지가 1인 문자열은 어떤 경우에도 만들 수 없는 길이라 오류로 처리합니다. Base64URL은 JWT처럼 패딩을 생략하는 것이 보통이며, 옵션으로 패딩을 포함할 수 있습니다.</p>
+      </details>
+      <details>
+        <summary>잘못된 문자가 있으면 어디가 문제인지 정확히 알 수 있나요?</summary>
+        <p>네. Base64 문자 오류는 그 문자가 몇 번째 줄 몇 번째 칸(전체 몇 번째 글자)에 있는지 알려 주고, 그 문자가 무엇인지 보여 줍니다. 표준 Base64에 - _ 가 있거나 Base64URL에 + / 가 있으면 문자표를 바꿔야 한다고 힌트를 줍니다. % 인코딩 오류는 문제가 되는 %의 줄·칸을 짚고, UTF-8 오류는 몇 번째 바이트에서 시작한 문자가 몇 번째 바이트에서 깨졌는지 알려 줍니다.</p>
+      </details>
+      <details>
+        <summary>입력 길이 제한이 있나요?</summary>
+        <p>한 번에 최대 200,000자까지 변환할 수 있습니다. 넘으면 계산을 시작하지 않고 입력 상한 초과 안내를 띄웁니다. 아주 큰 입력으로 탭이 멈추는 일을 막기 위한 상한이며, 나눠서 변환하면 됩니다. 헥사 미리보기는 앞 64바이트까지만 표시하고, 나머지는 전체 바이트 수만 보여 줍니다.</p>
+      </details>
+      <details>
+        <summary>복사 · 교체 · TXT 저장은 어떻게 동작하나요?</summary>
+        <p>복사는 변환 결과를 브라우저 클립보드에 담습니다. ⇅ 입력/출력 교체는 현재 결과를 입력창으로 옮기고 인코딩 ↔ 디코딩 방향을 반대로 바꿔, 바로 왕복이 맞는지 확인하게 해 줍니다. 초기화는 입력과 결과를 비웁니다. TXT 저장은 방식·옵션·입력·결과·바이트 요약·주의 사항을 담은 텍스트 리포트를 내려받으며, 모든 파일은 사용자의 기기에만 저장됩니다.</p>
+      </details>
+      <details>
+        <summary>입력에 스크립트 태그나 HTML 코드를 넣어도 안전한가요?</summary>
+        <p>네. 결과와 메시지는 입력창 값과 textContent로만 화면에 넣기 때문에 HTML 마크업 문자열을 DOM에 주입하지 않습니다. 입력에 &lt;script&gt; 같은 태그가 들어 있어도 실행되지 않고 글자 그대로 표시·인코딩됩니다.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<section class="more-tools" aria-labelledby="moreToolsTitle">
+  <div class="wrap">
+    <h2 id="moreToolsTitle">디지털 꿀팁 연구소 다른 무료 도구</h2>
+    <p class="more-tools-lead">설치·회원가입 없이 브라우저에서 바로 쓰는 도구입니다. 입력한 내용은 서버로 보내지 않습니다.</p>
+    <ul class="tool-cards">
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/pdf-tools/">
+          <span class="tool-mark" aria-hidden="true">PDF</span>
+          <span class="tool-name">PDF 도구</span>
+          <span class="tool-desc">합치기 · 분할·페이지 추출 · 이미지↔PDF</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/image-tools/">
+          <span class="tool-mark" aria-hidden="true">IMG</span>
+          <span class="tool-name">이미지 도구</span>
+          <span class="tool-desc">용량 줄이기 · 리사이즈 · WebP/JPG/PNG 변환</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/image-crop/">
+          <span class="tool-mark" aria-hidden="true">CROP</span>
+          <span class="tool-name">이미지 자르기</span>
+          <span class="tool-desc">자르기 · 회전 · 반전, 비율 프리셋</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/exif-cleaner/">
+          <span class="tool-mark" aria-hidden="true">EXIF</span>
+          <span class="tool-name">EXIF 제거기</span>
+          <span class="tool-desc">사진 EXIF·GPS 위치 정보 확인·삭제, 자동 재검사</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/text-counter/">
+          <span class="tool-mark" aria-hidden="true">123</span>
+          <span class="tool-name">글자수 계산기</span>
+          <span class="tool-desc">글자수·바이트(UTF-8·EUC-KR·NEIS) 계산</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/qr-maker/">
+          <span class="tool-mark" aria-hidden="true">QR</span>
+          <span class="tool-name">QR 메이커</span>
+          <span class="tool-desc">Wi-Fi · URL · 텍스트 QR 생성, SVG/PNG 저장</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/password-gen/">
+          <span class="tool-mark" aria-hidden="true">#</span>
+          <span class="tool-name">비밀번호 생성기</span>
+          <span class="tool-desc">비밀번호·패스프레이즈·PIN 생성과 강도 검사</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/unit-calc/">
+          <span class="tool-mark" aria-hidden="true">%</span>
+          <span class="tool-name">퍼센트·날짜·급여 계산기</span>
+          <span class="tool-desc">할인·증감률 · D-day · 시급↔연봉 환산</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/unit-converter/">
+          <span class="tool-mark" aria-hidden="true">↔</span>
+          <span class="tool-name">단위 변환기</span>
+          <span class="tool-desc">길이 · 무게 · 넓이(평) · 온도 · 데이터 · 속도 변환</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/lotto-gen/">
+          <span class="tool-mark" aria-hidden="true">6/45</span>
+          <span class="tool-name">로또 번호 생성기</span>
+          <span class="tool-desc">포함수·제외수 설정, 보너스 번호, 1–10게임</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/utm-builder/">
+          <span class="tool-mark" aria-hidden="true">UTM</span>
+          <span class="tool-name">UTM 링크 빌더</span>
+          <span class="tool-desc">캠페인 UTM 링크 생성·분해, TXT/CSV 저장</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/prompt-builder/">
+          <span class="tool-mark" aria-hidden="true">PRMT</span>
+          <span class="tool-name">프롬프트 생성기</span>
+          <span class="tool-desc">규칙 기반 프롬프트 템플릿 조합, 전체 복사·TXT 저장</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/json-formatter/">
+          <span class="tool-mark" aria-hidden="true">{}</span>
+          <span class="tool-name">JSON 포맷터</span>
+          <span class="tool-desc">JSON 정렬·압축·검증, 오류 줄·열, 트리 보기</span>
+        </a>
+      </li>
+      <li>
+        <a class="tool-card" href="https://k5w97d6dgb-dot.github.io/text-diff/">
+          <span class="tool-mark" aria-hidden="true">DIFF</span>
+          <span class="tool-name">텍스트 비교기</span>
+          <span class="tool-desc">줄·글자 단위 diff, 나란히/합쳐 보기, HTML 리포트</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="trust-badge small"><span class="dot" aria-hidden="true"></span>100% 브라우저 로컬 처리 · 서버 전송 없음 · 외부 라이브러리 0</span>
+    <p class="footer-links">
+      <a href="#tool">변환하기</a> · <a href="#howto">사용법</a> · <a href="#guide">읽는 법</a> · <a href="#faq">FAQ</a> · <a href="https://k5w97d6dgb-dot.github.io/">전체 도구 허브</a> · <a href="https://nam100205.tistory.com/">디지털 꿀팁 블로그</a>
+    </p>
+    <p class="footer-note">© <span id="year">2026</span> 디지털 꿀팁 연구소 (Digital Tips Lab) · 서버 없이 브라우저에서만 변환합니다</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="alert" aria-live="assertive" hidden></div>
+
+<script src="calc.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
